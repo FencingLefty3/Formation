@@ -420,7 +420,93 @@ export function renderDayCompound(days) {
     titlerow.replaceChildren(lowTitle, title, highTitle)
     box.replaceChildren(titlerow, row);
 }
+export function renderCompoundDialog(days) {
+    const box = $('compoundDialog');
+    const today = days[0]
 
+    const h2 = document.createElement('h2')
+    h2.textContent = 'Tyre Compounds';
+
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.textContent = 'X'
+    close.className = 'alertdialogClose'
+    close.addEventListener('click', () => dialog.close())
+
+    const header = document.createElement('div');
+    header.className = 'alertdialogHeader';
+    header.append(h2, close);
+
+    const high = today?.high ?? today?.low ?? null
+    const low = today?.low  ?? today?.high ?? null
+
+    const avrg = (high + low) / 2
+    const avrgCompound = compoundFor(avrg);
+    const lowCompound = compoundFor(low);
+    const highCompound = compoundFor(high);
+    
+    const Compound = avrgCompound || lowCompound || highCompound
+
+    const titlerow = document.createElement('div');
+    titlerow.className = 'compoundRow';
+    titlerow.style.alignItems = 'center'
+    const row = document.createElement('div');
+    row.className = 'compoundRow';
+
+    const lowTitle = document.createElement('small');
+    lowTitle.className = 'compoundTitle';
+    lowTitle.textContent = "Lightest";
+    lowTitle.style.opacity = '0.6'
+
+    const title = document.createElement('h3');
+    title.className = 'compoundTitle';
+    title.textContent = "Today's compounds";
+
+    const highTitle = document.createElement('small');
+    highTitle.className = 'compoundTitle';
+    highTitle.textContent = "Heaviest";
+    highTitle.style.opacity = '0.6'
+
+    row.append(...[...BANDS].reverse().map(c => {
+        
+        if (Compound.id == c.id) {
+            var COMPOUND = COMPOUNDS[1]
+            var active = true
+        } else if (Compound.id == c.id - 1) {
+            var COMPOUND = COMPOUNDS[2]
+            var active = true
+        } else if (Compound.id == c.id + 1) {
+            var COMPOUND = COMPOUNDS[0]
+            var active = true
+        } else {
+            var active = false
+        }
+
+        const item = document.createElement('div');
+        item.className = 'compound';
+        item.classList.toggle('active', active);
+        item.style.setProperty('--ring', COMPOUND ? COMPOUND.ring : 'rgba(255, 255, 255, 0.35)');
+
+        const tyre = document.createElement('span');
+        tyre.className = 'tyre';
+        tyre.textContent = c.label;
+
+        const name = document.createElement('small');
+        name.textContent = COMPOUND ? COMPOUND.label : '';
+
+        const marks = [];
+        if (c === lowCompound) marks.push(`Low ${low}°`);
+        if (c === highCompound) marks.push(`High ${high}°`);
+        const tag = document.createElement('em');
+        tag.textContent = marks.join('\n');
+
+        item.append(tyre, name, tag);
+        return item;
+    }));
+    box.hidden = false
+    titlerow.replaceChildren(lowTitle, title, highTitle)
+    box.replaceChildren(header,titlerow, row);
+}
 export function formatAlertDate(value) {
     return value ? new Date(value).toLocaleString() : '';
 }
@@ -513,6 +599,7 @@ export async function renderWeather(location) {
     renderHourlyForecast(periods.slice(0, 12));
     render7DayForecast(days);
     renderDayCompound(days);
+    renderCompoundDialog(days)
     renderEngineerBox(days)
 
     getActiveAlerts(location.lat, location.lon)

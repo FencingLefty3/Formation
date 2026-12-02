@@ -55,7 +55,9 @@ const runUpdate = update
 //--------------------------------------- NAV ---------------------------------------------//
 
 
-
+$('compoundBox').addEventListener('click', () => {
+    $('compoundDialog').showModal();
+});
 
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) {
