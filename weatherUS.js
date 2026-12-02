@@ -1,5 +1,9 @@
 export const $ = (id) => document.getElementById(id);
 
+const tempBox = $('tempBox');
+const flagBG = $('flagBG');
+const dialog = $('alertDialog');
+
 export const FLAG_COLORS = {
     green: '#1dd284', yellow: '#d2cc1d', red: '#d22c1d',
     blue: '#3b5f8f', white: '#f5f5f7', black: '#222'

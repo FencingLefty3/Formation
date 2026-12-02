@@ -326,6 +326,26 @@ dialog * {
 button {
     color: var(--white);
 }
+.alertdialogClose {
+    background: var(--blue);
+    color: var(--white);
+    font-weight: 900;
+    padding: 0.5rem 1rem;
+
+    cursor: pointer;
+    
+    outline: none;
+    border-radius: 6px;
+    border: 1px solid var(--white);
+
+}
+.alertdialogClose:hover { opacity: 0.6; }
+.alertdialogHeader {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
 #map:hover {
     background-color: var(--blue);
 }

@@ -61,5 +61,6 @@ Start the server
 ![screenshotNarrow](https://github.com/FencingLefty3/Formation/blob/main/assets/Screenshot2.png?raw=true)
 ## Appendix
 
-US only, data from api.weather.gov
+>US weather data from https://api.weather.gov  
+>International weather data from https://open-meteo.com/
 
