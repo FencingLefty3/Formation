@@ -70,7 +70,7 @@ async function getGridInfo(lat, lon) {
     const info = {
         hourlyUrl: props.forecastHourly,
         dailyUrl: props.forecast,
-        place: rel ? [rel.city, rel.state].filter(Boolean).join(', ') : 'Current Location'
+        place: rel ? [rel.city, rel.state, rel.country].filter(Boolean).join(', ') : 'Current Location'
     };
     cache.set(key, info);
     return info;
@@ -149,7 +149,6 @@ export function flagFor(shortForecast) {
     if (/thunder|tornado|hurricane|blizzard|ice storm/.test(t)) return 'red';
     if (/heavy|freezing|sleet|snow|storm/.test(t)) return 'doubleYellow';
     if (/rain|showers|drizzle|fog|haze|wind|mist/.test(t)) return 'yellow';
-    if (/ice|/)
     return 'green';
 }
 
@@ -497,8 +496,13 @@ export async function renderWeather(location) {
     const now = periods[0];
     if (!now) throw new Error('No current hourly forecast is available.');
 
+    const locationName = location.name
+    const shortendName = locationName.split(', ')[0]
+    console.log(locationName)
+    console.log(shortendName)
+
     const days = groupDailyPeriods(daily);
-    $('location').textContent = location.name;
+    $('location').textContent = shortendName;
     $('currentTemp').textContent = `${now.temperature}°`;
     $('conditions').textContent = now.shortForecast;
     paintFlag(flagBG, tempBox, flagFor(now.shortForecast));

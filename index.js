@@ -1,13 +1,6 @@
-import {
-    $, paintFlag, flagFor, iconFor, upcoming, COMPOUNDS, compoundFor, openAlert, severityDetails, urgencyDetails, addAlertDetail,
-    getHourly, getDaily, getActiveAlerts, formatAlertDate, alertFor, renderWeather, render7DayForecast, renderEngineerBox, 
-    renderDayCompound, renderHourlyForecast, groupDailyPeriods, resolveLocation, getCachedLocation, getSelectedId, BANDS
-} from './weatherUS.js';
-/*import {
-    $, paintFlag, flagFor, upcoming, COMPOUNDS, compoundFor,
-    getHourly, getDaily, getActiveAlerts, resolveLocation, getCachedLocation, getSelectedId,
-    BANDS
-} from './weatherINT.js';*/
+import { domestic, international, getProvider, resolveLocation } from './providers.js';
+
+const { $ } = domestic
 
 const tempBox = $('tempBox');
 const flagBG = $('flagBG');
@@ -15,14 +8,15 @@ const dialog = $('alertDialog');
 
 //--------------------------------------- UPDATE ---------------------------------------------//
 
-async function updateUS() {
-    const selectedId = getSelectedId();
-    const cachedLocation = getCachedLocation(selectedId);
+
+async function update() {
+    const selectedId = domestic.getSelectedId();
+    const cachedLocation = domestic.getCachedLocation(selectedId);
     let renderedFromCache = false;
 
     if (cachedLocation) {
         try {
-            await renderWeather(cachedLocation);
+            await render(cachedLocation);
             renderedFromCache = true;
         } catch (err) {
             console.warn('Could not load cached weather:', err);
@@ -32,35 +26,10 @@ async function updateUS() {
     try {
         const location = await resolveLocation(selectedId);
         if (!cachedLocation || !sameLocation(cachedLocation, location) || !renderedFromCache) {
-            await renderWeather(location);
+            await render(location);
         }
     } catch (err) {
-        console.error('Failed to fetch NWS weather data:', err);
-        if (!renderedFromCache) $('noLocation').showModal();
-    }
-}
-
-async function updateINT() {
-    const selectedId = getSelectedId();
-    const cachedLocation = getCachedLocation(selectedId);
-    let renderedFromCache = false;
-
-    if (cachedLocation) {
-        try {
-            await renderWeather(cachedLocation);
-            renderedFromCache = true;
-        } catch (err) {
-            console.warn('Could not load cached weather:', err);
-        }
-    }
-
-    try {
-        const location = await resolveLocation(selectedId);
-        if (!cachedLocation || !sameLocation(cachedLocation, location) || !renderedFromCache) {
-            await renderWeather(location);
-        }
-    } catch (err) {
-        console.error('Failed to fetch NWS weather data:', err);
+        console.error('Failed to fetch weather data:', err);
         if (!renderedFromCache) $('noLocation').showModal();
     }
 }
@@ -70,6 +39,18 @@ function sameLocation(first, second) {
         && Number(first.lon).toFixed(2) === Number(second.lon).toFixed(2);
 }
 
+async function render(location) {
+    const provider = getProvider(location)
+    try {
+        await provider.renderWeather(location)
+    } catch (err) {
+        if (provider !== domestic ) throw err;
+        await international.renderWeather(location)
+    }
+    
+}
+
+const runUpdate = update
 
 //--------------------------------------- NAV ---------------------------------------------//
 
@@ -84,5 +65,5 @@ dialog.addEventListener("click", (event) => {
 $('map').addEventListener('click', () => {
     location.href = 'map.html'
 });
-updateUS();
-setInterval(updateUS, 10 * 60 * 1000);n
+runUpdate();
+setInterval(runUpdate, 10 * 60 * 1000);

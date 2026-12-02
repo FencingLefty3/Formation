@@ -1,14 +1,15 @@
 import {
-    $, flagFor, paintFlag, getCurrentWeather, resolveLocation,
+    $, flagFor, paintFlag, upcoming,
     getSaved, setSaved, getSelectedId, setSelectedId
-} from './weather.js';
+} from './weatherUS.js';
+import { resolveLocation, hourlyFor } from './providers.js';
 
 let saved = getSaved()
 
-async function  weatherFor(id) {
+async function weatherFor(id) {
     const loc = await resolveLocation(id)
-    const now = await getCurrentWeather(loc.lat, loc.lon)
-    return { ...now, name: loc.name }
+    const now = upcoming(await hourlyFor(loc))[0]
+    return { ...now, place: loc.name }
 }
 
 /* ---------- list ---------- */
@@ -45,7 +46,7 @@ function renderLocations() {
         }).catch(err => {
             console.error(err)
             li.querySelector('.locCond').textContent =
-                entry.id === 'current' ? 'Location unavailable' : 'No data (US only)'
+                entry.id === 'current' ? 'Location unavailable' : 'No data'
         })
     }
 }
@@ -79,17 +80,16 @@ $('editBtn').onclick = () => {
 async function searchPlaces(q) {
     try {
         const params = new URLSearchParams({
-            name: q, count: 8, language: 'en', format: 'json', countryCode: 'US'
+            name: q, count: 8, language: 'en', format: 'json'
         })
         const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`)
         if (!res.ok) throw new Error(`Geocoding error: ${res.status}`)
         const data = await res.json()
 
         return (data.results ?? [])
-            .filter(r => r.country_code === 'US')
             .map(r => ({
                 id: `${r.latitude.toFixed(2)},${r.longitude.toFixed(2)}`,
-                name: [r.name, r.admin1].filter(Boolean).join(', '),
+                name: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
                 lat: r.latitude,
                 lon: r.longitude
             }))

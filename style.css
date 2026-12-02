@@ -470,7 +470,7 @@ body.mapPage {
     display: flex; justify-content: space-between; align-items: center;
     padding: 1.1rem 1.25rem;
     border: 0; border-radius: 0; background: none;
-    color: inherit; font: inherit; text-align: left;
+    color: var(--white); font: inherit; text-align: left;
 }
 .locMain:hover { background: none; opacity: 0.85; }   /* beats the global button:hover */
 .locName { display: block; font-size: 1.2rem; }
