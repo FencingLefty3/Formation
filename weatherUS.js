@@ -9,11 +9,11 @@ export const FLAG_COLORS = {
     blue: '#3b5f8f', white: '#f5f5f7', black: '#222'
 };
 export const BANDS = [
-    { id: 1, label: 'C1', max: 15 },
-    { id: 2, label: 'C2', max: 32 },
-    { id: 3, label: 'C3', max: 44 },
-    { id: 4, label: 'C4', max: 69 },
-    { id: 5, label: 'C5', max: Infinity }
+    { id: 1, label: 'C1', max: 15, description: 'C1 is the heaviest compound, designed for warmth and insulation in extreme conditions. (A heavy winter coat)' },
+    { id: 2, label: 'C2', max: 32, description: 'C2 is a heavy compound, offering a balance between weight and insulation. (A insulated jacket/light coat)' },
+    { id: 3, label: 'C3', max: 44, description: 'C3 is a versatile compound, providing excellent insulation in intermediate temperatures. (A heavy to medium sweatshirt)' },
+    { id: 4, label: 'C4', max: 69, description: 'C4 is a high-performance compound, optimized for comfort in warm temperatures. (A light sweatshirt to t-shirt)' },
+    { id: 5, label: 'C5', max: Infinity, description: 'C5 is the softest compound, designed for maximum comfort in hot conditions. (A light t-shirt and shorts)' }
 ]
 
 export const COMPOUNDS = [
@@ -420,7 +420,23 @@ export function renderDayCompound(days) {
     titlerow.replaceChildren(lowTitle, title, highTitle)
     box.replaceChildren(titlerow, row);
 }
-export function renderCompoundDialog(days) {
+function recommendedCompound(days, nowTemp) {
+    const today = days[0];
+    const high = today?.high ?? today?.low;
+    const low  = today?.low  ?? today?.high;
+    if (high == null || low == null || nowTemp == null) return null;
+
+    const center = compoundFor((high + low) / 2);   
+    const nowBand = compoundFor(nowTemp);         
+
+    const id = Math.min(Math.max(nowBand.id, center.id - 1), center.id + 1);
+
+    return {
+        band: BANDS.find(b => b.id === id),         
+        compound: COMPOUNDS[id - center.id + 1]     
+    };
+}
+export function renderCompoundDialog(days, soon) {
     const box = $('compoundDialog');
     const today = days[0]
 
@@ -431,7 +447,7 @@ export function renderCompoundDialog(days) {
     close.type = 'button'
     close.textContent = 'X'
     close.className = 'alertdialogClose'
-    close.addEventListener('click', () => dialog.close())
+    close.addEventListener('click', () => $('compoundDialog').close())
 
     const header = document.createElement('div');
     header.className = 'alertdialogHeader';
@@ -444,6 +460,7 @@ export function renderCompoundDialog(days) {
     const avrgCompound = compoundFor(avrg);
     const lowCompound = compoundFor(low);
     const highCompound = compoundFor(high);
+    const recommended = recommendedCompound(days, soon)
     
     const Compound = avrgCompound || lowCompound || highCompound
 
@@ -497,15 +514,61 @@ export function renderCompoundDialog(days) {
         const marks = [];
         if (c === lowCompound) marks.push(`Low ${low}°`);
         if (c === highCompound) marks.push(`High ${high}°`);
+        if (c.label === recommended.band.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
 
         item.append(tyre, name, tag);
         return item;
     }));
+
+    const TextBox = document.createElement('div');
+    TextBox.className = 'compoundTextBox';
+
+    TextBox.append(...[...BANDS].reverse().map(c => {
+        
+        if (Compound.id == c.id) {
+            var COMPOUND = COMPOUNDS[1]
+            var active = true
+        } else if (Compound.id == c.id - 1) {
+            var COMPOUND = COMPOUNDS[2]
+            var active = true
+        } else if (Compound.id == c.id + 1) {
+            var COMPOUND = COMPOUNDS[0]
+            var active = true
+        } else {
+            var active = false
+        }
+
+        const div = document.createElement('div');
+        div.className = 'compoundText';
+        div.classList.toggle('active', active);
+
+        const span = document.createElement('span');
+        span.className = 'compoundSpan';
+        span.style.setProperty('--ring', COMPOUND ? COMPOUND.ring : 'rgba(255, 255, 255, 0.35)');
+
+        const text = document.createElement('p');
+        text.textContent = c.description;
+
+
+        div.append(span, text);
+        return div;
+    }));
+
+    
+    const recommendedBox = document.createElement('div');
+    recommendedBox.className = 'recommendedBox';
+
+    const reccommandedText = document.createElement('p');
+    reccommandedText.textContent = 'The recommended compound is based on the average temperature for the next 4 hours and the current temperature. It is designed to provide optimal performance and comfort throughout the day.';
+
+
+    recommendedBox.append(reccommandedText);
+
     box.hidden = false
     titlerow.replaceChildren(lowTitle, title, highTitle)
-    box.replaceChildren(header,titlerow, row);
+    box.replaceChildren(header, titlerow, row, TextBox, recommendedBox);
 }
 export function formatAlertDate(value) {
     return value ? new Date(value).toLocaleString() : '';
@@ -563,7 +626,6 @@ export function renderEngineerBox(days) {
     const box = $('engineerBox');
     const today = days[0]
     const detailedForecast = today.detailedForecast
-
     const title = document.createElement('h3');
     title.className = 'compoundTitle';
     title.textContent = "Weather Engineer";
@@ -588,6 +650,7 @@ export async function renderWeather(location) {
 
     const locationName = location.name
     const shortendName = locationName.split(', ')[0]
+    const soon = Math.min(...periods.slice(0, 4).map(p => p.temperature));
     console.log(locationName)
     console.log(shortendName)
 
@@ -599,7 +662,7 @@ export async function renderWeather(location) {
     renderHourlyForecast(periods.slice(0, 12));
     render7DayForecast(days);
     renderDayCompound(days);
-    renderCompoundDialog(days)
+    renderCompoundDialog(days, soon)
     renderEngineerBox(days)
 
     getActiveAlerts(location.lat, location.lon)

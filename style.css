@@ -567,6 +567,51 @@ body.mapPage {
     min-height: 2.2em;
     text-align: center;
 }
+.compoundTextBox {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 1rem;
+}
+.compoundText {
+    display: block;
+    margin: 16px 0;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+.compoundText p {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 500;
+    text-transform: none;
+    line-height: 1.1;
+    text-align: left;
+}
+.compoundText.active { opacity: 1; }
+.compoundSpan {
+    display: block;
+    width: 20%;
+    height: 0.2rem;
+    border-top: 0.2rem solid var(--ring);
+    margin: 16px 0;
+}
+.recommendedBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    gap: 1rem;
+}
+.recommendedBox p {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 500;
+    text-transform: none;
+    line-height: 1.1;
+    text-align: left;
+    opacity: 0.6;
+}
 footer {
     width: calc(100% - 0.8rem);
     margin: 0.4rem;
