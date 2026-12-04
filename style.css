@@ -599,7 +599,9 @@ body.mapPage {
     scroll-snap-type: x proximity;
 }
 .compoundText {
-    flex: 0 0 min(18rem, 75%);    
+    flex: 1 1 0;                 
+    min-width: 10rem;            
+    overflow-wrap: anywhere;     
     scroll-snap-align: start;
     margin: 16px 0;
     opacity: 0.6;
