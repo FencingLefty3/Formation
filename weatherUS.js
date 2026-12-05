@@ -1,6 +1,6 @@
 export const $ = (id) => document.getElementById(id);
 
-import { fmtTemp, fmtWind, fmtWindText, fmtDistance } from './units.js';
+import { fmtTemp, fmtWind, fmtWindText, fmtDistance, fmtPrecip } from './units.js';
 
 const tempBox = $('tempBox');
 const flagBG = $('flagBG');
@@ -28,8 +28,8 @@ export const cToF = (c) => (c == null ? null : Math.round(c * 9 / 5 + 32));
 const GRID_LAYERS = {
     apparent: { key: 'apparentTemperature', convert: cToF },
     visibility: { key: 'visibility', convert: (m) => m / 1609.34 },
-    gusts: { key: 'windGust', convert: (kmh) => kmh * 0.621371 }
-
+    gusts: { key: 'windGust', convert: (kmh) => kmh * 0.621371 },
+    precipitation: { key: 'quantitativePrecipitation', convert: mm => mm }
 }
 
 
@@ -696,8 +696,10 @@ export function renderEngineerBox(days) {
     box.hidden = false
 }
 
-export function renderExtraDetails(now, feelsLike, { visibility, gust } = {}) {
+export function renderExtraDetails(now, feelsLike, { visibility, gust, precipAmount } = {}) {
     const box = $('extraDetails');
+
+    console.log(now.startTime, precipAmount);
 
    if (!box) return;
 
@@ -710,7 +712,9 @@ export function renderExtraDetails(now, feelsLike, { visibility, gust } = {}) {
             wind ? `${wind} ${now.windDirection ?? ''}`.trim() : null, 
             gust != null ? `Gusts: ${fmtWind(gust)}` : null],
         ['Dew point ', './icons/thermometer-droplets.svg', fmtTemp(cToF(now.dewpoint?.value))],
-        ['Precipitation ', './icons/droplet.svg', now.probabilityOfPrecipitation?.value != null ? `${now.probabilityOfPrecipitation.value}%` : null],
+        ['Precipitation ', './icons/droplet.svg', 
+            now.probabilityOfPrecipitation?.value != null ? `${now.probabilityOfPrecipitation.value}%` : null,
+            precipAmount != null ? fmtPrecip(precipAmount) : null],
         ['Visibility ', './icons/eye.svg', fmtDistance(visibility)]
    ]
 
@@ -761,6 +765,7 @@ export async function renderWeather(location) {
     const feelsLike = valuesAt(layers.apparent, now.startTime) ?? now.temperature;
     const visibility = valuesAt(layers.visibility, now.startTime);
     const gust = valuesAt(layers.gusts, now.startTime);
+    const precipAmount = valuesAt(layers.precipitation, now.startTime)
 
     const locationName = location.name
     const shortendName = locationName.split(', ')[0]
@@ -779,7 +784,7 @@ export async function renderWeather(location) {
     renderDayCompound(days, soon);
     renderCompoundDialog(days, soon)
     renderEngineerBox(days)
-    renderExtraDetails(now, feelsLike, { visibility, gust })
+    renderExtraDetails(now, feelsLike, { visibility, gust, precipAmount })
 
     getActiveAlerts(location.lat, location.lon)
         .then(alertFor)

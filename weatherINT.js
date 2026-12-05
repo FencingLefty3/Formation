@@ -1,6 +1,6 @@
 export const $ = (id) => document.getElementById(id);
 
-import { fmtTemp, fmtWind, fmtWindText, fmtDistance } from './units.js';
+import { fmtTemp, fmtWind, fmtWindText, fmtDistance, fmtPrecip } from './units.js';
 
 export const FLAG_COLORS = {
     green: '#1dd284', yellow: '#d2cc1d', red: '#d22c1d',
@@ -93,10 +93,11 @@ async function fetchOpenMeteo(lat, lon) {
         latitude: lat,
         longitude: lon,
         hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,is_day,' +
-                'precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility',
+                'precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility',
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
         temperature_unit: 'fahrenheit',
         wind_speed_unit: 'mph',
+        precipitation_unit: 'mm',
         timezone: 'auto',
         timeformat: 'unixtime',
         forecast_days: 8,
@@ -115,6 +116,7 @@ async function fetchOpenMeteo(lat, lon) {
             shortForecast: describe(d.hourly.weather_code[i], isDay),
             isDaytime: isDay,
             precipChance: d.hourly.precipitation_probability[i],
+            precipAmount: d.hourly.precipitation[i],
             feelsLike: round(d.hourly.apparent_temperature[i]),
             humidity: round(d.hourly.relative_humidity_2m[i]),
             dewPoint: round(d.hourly.dew_point_2m[i]),
@@ -600,6 +602,8 @@ export function renderCompoundDialog(days) {
 }
 
 export function renderExtraDetails(now) {
+
+    console.log(now.startTime, now.precipAmount);
     
     const box = $('extraDetails');
     if (!box) return;
@@ -613,7 +617,9 @@ export function renderExtraDetails(now) {
         wind ? `${wind} ${now.windDirection ?? ''}`.trim() : null,
         now.windGusts != null ? `Gusts: ${fmtWind(now.windGusts)}` : null],
     ['Dew point ', './icons/thermometer-droplets.svg', fmtTemp(now.dewPoint)],
-    ['Precipitation ', './icons/droplet.svg', now.precipChance != null ? `${now.precipChance}%` : null],
+    ['Precipitation ', './icons/droplet.svg', 
+        now.precipChance != null ? `${now.precipChance}%` : null,
+        now.precipAmount != null ? fmtPrecip(now.precipAmount) : null],
     ['Visibility ', './icons/eye.svg', fmtDistance(now.visibility)]
 ];
 

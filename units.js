@@ -13,7 +13,7 @@ const BEAUFORT_MPH = [1, 4, 8, 13, 19, 25, 32, 39, 47, 55, 64, 73];
 const VALID = {
     temp:   ['F', 'C', 'K'],
     wind:   Object.keys(WIND),
-    precip: ['in', 'mm'],
+    precip: ['in', 'mm', 'fth'],
     dist:   ['mi', 'km']
 }
 
@@ -81,6 +81,7 @@ export function fmtDistance(mi) {
 export function fmtPrecip(mm) {
     if (mm == null) return null
 
-    if (getUnits().precip === 'in') return `${numb(mm / 25.4, 2)} in`
-    return mm >= 10 ? `${num(mm / 10, 1)} cm` : `${num(mm, 1)} mm`
+    if (getUnits().precip === 'in') return `${num(mm / 25.4, 2)} in`
+    if (getUnits().precip === 'fth') return `${num(mm / 1828.8, 4)} fth`
+    return mm >= 10 ? `${num(mm / 10, 1)} cm` : `${num(mm, 2)} mm`
 }
