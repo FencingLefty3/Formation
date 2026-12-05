@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'formation-cache-v4';
+const CACHE_NAME = 'formation-cache-v5';
 
 const APP_SHELL = [
     './',
@@ -8,30 +8,40 @@ const APP_SHELL = [
     './style.css',
     './manifest.json',
     './index.js',
-    './weather.js',
     './map.js',
+    './providers.js',
+    './weatherUS.js',
+    './weatherINT.js',
 
     // Branding
     './formationLogo.png',
     './formationLogoWhite.png',
     './180.png',
     './256.png',
+    './assets/Screenshot1.png',
+    './assets/Screenshot2.png',
 
     // Icons
-    './icons/square-pen.png',
-    './icons/arrow-up.svg',
-    './icons/trash.svg',
-    './icons/square-pen.svg',
-    './icons/search.svg',
-    './icons/funnel.svg',
-    './icons/database-arrow-down.svg',
-    './icons/tags/all.svg',
-    './icons/tags/info.svg',
-    './icons/tags/star.svg',
-    './icons/tags/tally-2.svg',
-    './icons/tags/tally-3.svg',
-    './icons/tags/tally-4.svg',
-    './icons/circle-user-round.svg'
+    './icons/cloud-exclamation-point.svg',
+    './icons/cloud-fog.svg',
+    './icons/cloud-lightning.svg',
+    './icons/cloud-moon.svg',
+    './icons/cloud-rain-wind.svg',
+    './icons/cloud-snow.svg',
+    './icons/cloud-sun.svg',
+    './icons/cloud.svg',
+    './icons/droplet.svg',
+    './icons/droplets.svg',
+    './icons/eye.svg',
+    './icons/info.svg',
+    './icons/map.svg',
+    './icons/moon-star.svg',
+    './icons/noLocation.svg',
+    './icons/snowflake.svg',
+    './icons/sun.svg',
+    './icons/thermometer-droplets.svg',
+    './icons/thermometer.svg',
+    './icons/wind.svg'
 ];
 
 self.addEventListener('install', event => {
