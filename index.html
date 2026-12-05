@@ -61,18 +61,18 @@
         <div class="alertdialogHeader"><h2>Units</h2><button type="button" class="alertdialogClose" onclick="document.getElementById('unitsDialog').close()">X</button></div>
         <h3>Temperature</h3>
         <div class="inputs">
-          <li><input type="radio" id="temperature-F" name="temperature" value="fahrenheit" checked>
+          <li><input type="radio" id="temperature-F" name="temperature" value="F" checked>
           <label for="temperature-F">Fahrenheit (°F)</label></li>
 
             <span class="line" style="width: 95%;"></span>
 
-          <li><input type="radio" id="temperature-C" name="temperature" value="celsius">
+          <li><input type="radio" id="temperature-C" name="temperature" value="C">
           <label for="temperature-C">Celsius (°C)</label></li>
 
             <span class="line" style="width: 95%;"></span>
 
-          <li><input type="radio" id="temperature-K" name="temperature" value="kelvin">
-          <label for="temperature-K">Kelvin (°K)</label></li>
+          <li><input type="radio" id="temperature-K" name="temperature" value="K">
+          <label for="temperature-K">Kelvin (K)</label></li>
         </div>
         <h3>Other Units</h3>
         <div class="inputs">
@@ -95,7 +95,7 @@
 
             <span class="line" style="width: 95%;"></span>
 
-          <li><select type="radio" id="Distance">
+          <li><select id="Distance">
               <option value="mi">Miles (mi)</option>
               <option value="km">Kilometers (km)</option>
             </select>

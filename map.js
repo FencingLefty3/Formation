@@ -4,6 +4,8 @@ import {
 } from './weatherUS.js';
 import { resolveLocation, hourlyFor } from './providers.js';
 
+import { fmtTemp, fmtWind, fmtWindText, fmtDistance } from './units.js';
+
 let saved = getSaved()
 
 async function weatherFor(id) {
@@ -39,7 +41,7 @@ function renderLocations() {
         list.append(li)
 
         weatherFor(entry.id).then(w => {
-            li.querySelector('.locTemp').textContent = `${w.temperature}°`
+            li.querySelector('.locTemp').textContent = fmtTemp(w.temperature) ?? '--°';
             li.querySelector('.locCond').textContent =
                 entry.id === 'current' ? `${w.place} · ${w.shortForecast}` : w.shortForecast
             paintFlag(li.querySelector('.flagLayer'), li, flagFor(w.shortForecast, w.temperature))

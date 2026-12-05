@@ -1,5 +1,7 @@
 export const $ = (id) => document.getElementById(id);
 
+import { fmtTemp, fmtWind, fmtWindText, fmtDistance } from './units.js';
+
 const tempBox = $('tempBox');
 const flagBG = $('flagBG');
 const dialog = $('alertDialog');
@@ -296,8 +298,7 @@ export function render7DayForecast(days) {
 
         const temperatures = document.createElement('strong');
         temperatures.className = 'dailyTemperatures';
-        temperatures.textContent =
-            `H ${day.high ?? '--'}° / L ${day.low ?? '--'}°`;
+        temperatures.textContent = `H ${fmtTemp(day.high) ?? '--'} / L ${fmtTemp(day.low) ?? '--'}`
 
         const condition = document.createElement('span');
         condition.className = 'dailyCondition';
@@ -386,7 +387,7 @@ export function renderHourlyForecast(periods) {
         icon.alt = period.shortForecast;
 
         const temperature = document.createElement('strong');
-        temperature.textContent = `${period.temperature}°`;
+        temperature.textContent = fmtTemp(period.temperature)
 
         const hour = document.createElement('time');
         hour.dateTime = period.startTime;
@@ -460,8 +461,8 @@ export function renderDayCompound(days, soon) {
         name.textContent = COMPOUND ? COMPOUND.label : '';
 
         const marks = [];
-        if (c === lowCompound) marks.push(`Low ${low}°`);
-        if (c === highCompound) marks.push(`High ${high}°`);
+        if (c === lowCompound) marks.push(`Low ${fmtTemp(low)}`)
+        if (c === highCompound) marks.push(`High ${fmtTemp(high)}`)
         if (c.label === recommended.band.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
@@ -565,8 +566,8 @@ export function renderCompoundDialog(days, soon) {
         name.textContent = COMPOUND ? COMPOUND.label : '';
 
         const marks = [];
-        if (c === lowCompound) marks.push(`Low ${low}°`);
-        if (c === highCompound) marks.push(`High ${high}°`);
+        if (c === lowCompound) marks.push(`Low ${fmtTemp(low)}`)
+        if (c === highCompound) marks.push(`High ${fmtTemp(high)}`);
         if (c.label === recommended.band.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
@@ -700,14 +701,17 @@ export function renderExtraDetails(now, feelsLike, { visibility, gust } = {}) {
 
    if (!box) return;
 
+   const wind = fmtWindText( now.windSpeed)
+
    const titles = [
-        ['Feels like ', './icons/thermometer.svg', `${feelsLike}°`],
+        ['Feels like ', './icons/thermometer.svg', fmtTemp(feelsLike)],
         ['Humidity ', './icons/droplets.svg', now.relativeHumidity?.value != null ? `${Math.round(now.relativeHumidity.value)}%` : null],
-        [   'Wind ', './icons/wind.svg', now.windSpeed ? `${now.windSpeed} ${now.windDirection ?? ''}`.trim() : null, gust != null ? `Gusts: ${Math.round(gust)} mph` : null],
-        ['Dew point ', './icons/thermometer-droplets.svg', now.dewpoint?.value != null ? `${cToF(now.dewpoint.value)}°` : null],
+        ['Wind ', './icons/wind.svg', 
+            wind ? `${wind} ${now.windDirection ?? ''}`.trim() : null, 
+            gust != null ? `Gusts: ${fmtWind(gust)}` : null],
+        ['Dew point ', './icons/thermometer-droplets.svg', fmtTemp(cToF(now.dewpoint?.value))],
         ['Precipitation ', './icons/droplet.svg', now.probabilityOfPrecipitation?.value != null ? `${now.probabilityOfPrecipitation.value}%` : null],
-        ['Visibility ', './icons/eye.svg', visibility == null ? null
-            : visibility >= 10 ? '10+ mi' : `${Math.round(visibility * 10) / 10} mi`]
+        ['Visibility ', './icons/eye.svg', fmtDistance(visibility)]
    ]
 
    box.replaceChildren(...titles.map(([label, iconSrc, value, value2]) => {
@@ -767,7 +771,7 @@ export async function renderWeather(location) {
     const days = groupDailyPeriods(daily, layers.apparent);
     console.log('Days:', days);
     $('location').textContent = shortendName;
-    $('currentTemp').textContent = `${now.temperature}°`;
+    $('currentTemp').textContent = fmtTemp(now.temperature) ?? '--°'
     $('conditions').textContent = now.shortForecast;
     paintFlag(flagBG, tempBox, flagFor(now.shortForecast));
     renderHourlyForecast(periods.slice(0, 12));

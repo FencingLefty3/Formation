@@ -1,5 +1,7 @@
 import { domestic, international, getProvider, resolveLocation } from './providers.js';
 
+import { getUnits, setUnits } from './units.js'
+
 const { $ } = domestic
 
 const tempBox = $('tempBox');
@@ -53,6 +55,38 @@ async function render(location) {
 const runUpdate = update
 
 //--------------------------------------- NAV ---------------------------------------------//
+
+function initUnitsDialog() {
+    const dialog = $('unitsDialog');
+    if (!dialog) return;
+
+    const units = getUnits();
+    const changed = () => update();                      // re-render from cache: instant, no refetch
+
+    // temperature radios
+    const saved = dialog.querySelector(`input[name="temperature"][value="${units.temp}"]`);
+    if (saved) saved.checked = true;
+    dialog.querySelectorAll('input[name="temperature"]').forEach(radio =>
+        radio.addEventListener('change', () => {
+            if (radio.checked) { setUnits({ temp: radio.value }); changed(); }
+        }));
+
+    // selects: element id -> setting
+    for (const [id, key] of [['Wind', 'wind'], ['Precipitation', 'precip'], ['Distance', 'dist']]) {
+        const el = $(id);
+        if (!el) continue;
+        el.value = units[key];
+        el.addEventListener('change', () => { setUnits({ [key]: el.value }); changed(); });
+    }
+
+    // close on backdrop click, like your other dialogs
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+}
+
+initUnitsDialog()
+
+addEventListener('pageshow', (e) => { if (e.persisted) update(); });
+addEventListener('storage', (e) => { if (e.key === 'formation:units') update(); });
 
 $('unitsBox').addEventListener('click', () => {
     $('unitsDialog').showModal()

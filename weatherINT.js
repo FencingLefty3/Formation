@@ -1,5 +1,7 @@
 export const $ = (id) => document.getElementById(id);
 
+import { fmtTemp, fmtWind, fmtWindText, fmtDistance } from './units.js';
+
 export const FLAG_COLORS = {
     green: '#1dd284', yellow: '#d2cc1d', red: '#d22c1d',
     blue: '#3b5f8f', white: '#f5f5f7', black: '#222'
@@ -131,17 +133,18 @@ async function fetchOpenMeteo(lat, lon) {
         const low = Math.round(d.daily.temperature_2m_min[i])
         const short = describe(d.daily.weather_code[i], true)
         const pop = d.daily.precipitation_probability_max[i]
-        const detail = `${short}. High temperature of ${high}°, low temperature of ${low}°.` +
-            (pop != null ? ` Chance of precipitation ${pop}%.` : '')
+        const detail =`${today.shortForecast}. High temperature of ${fmtTemp(today.high) ?? '--'}, ` +
+            `low of ${fmtTemp(today.low) ?? '--'}.` +
+            (today.pop != null ? ` Chance of precipitation ${today.pop}%.` : '');
 
         daily.push({
             name, startTime: new Date(t * 1000).toISOString(),
-            temperature: high, shortForecast: short, detailedForecast: detail, isDaytime: true
-        })
+            temperature: high, shortForecast: short, pop, isDaytime: true
+        });
         daily.push({
             name: `${name} Night`, startTime: new Date((t + 43200) * 1000).toISOString(),
-            temperature: low, shortForecast: short, detailedForecast: detail, isDaytime: false
-        })
+            temperature: low, shortForecast: short, pop, isDaytime: false
+        });
     })
     return { hourly, daily }
 }
@@ -606,14 +609,14 @@ export function renderExtraDetails(now) {
     : now.visibility >= 10 ? '10+ mi' : `${Math.round(now.visibility * 10) / 10} mi`;
 
    const titles = [
-    ['Feels like ', './icons/thermometer.svg', now.feelsLike != null ? `${now.feelsLike}°` : null],
+    ['Feels like ', './icons/thermometer.svg', fmtTemp(now.feelsLike)],
     ['Humidity ', './icons/droplets.svg', now.humidity != null ? `${now.humidity}%` : null],
     ['Wind ', './icons/wind.svg',
-        now.windSpeed != null ? `${now.windSpeed} mph ${now.windDirection ?? ''}`.trim() : null,
-        now.windGusts != null ? `Gusts: ${Math.round(now.windGusts)} mph` : null],
-    ['Dew point ', './icons/thermometer-droplets.svg', now.dewPoint != null ? `${now.dewPoint}°` : null],
+        wind ? `${wind} ${now.windDirection ?? ''}`.trim() : null,
+        now.windGusts != null ? `Gusts: ${fmtWind(now.windGusts)}` : null],
+    ['Dew point ', './icons/thermometer-droplets.svg', fmtTemp(now.dewPoint)],
     ['Precipitation ', './icons/droplet.svg', now.precipChance != null ? `${now.precipChance}%` : null],
-    ['Visibility ', './icons/eye.svg', miles]
+    ['Visibility ', './icons/eye.svg', fmtDistance(now.visibility)]
 ];
 
    box.replaceChildren(...titles.map(([label, iconSrc, value, value2]) => {
