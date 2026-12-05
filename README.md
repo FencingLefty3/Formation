@@ -62,5 +62,7 @@ Start the server
 ## Appendix
 
 >US weather data from https://api.weather.gov  
->International weather data from https://open-meteo.com/
+>International weather data from https://open-meteo.com/  
+>City lookup from https://geocoding-api.open-meteo.com  
+>No weather emergency alerts for international users, US only.
 

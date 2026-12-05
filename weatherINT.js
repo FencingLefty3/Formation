@@ -18,6 +18,9 @@ export const COMPOUNDS = [
     { id: 'soft', ring: 'var(--red)', label: 'Soft', letter: 'S', max: 3 }
 ]
 
+const tempBox = $('tempBox'); 
+const flagBG = $('flagBG');
+
 const BY_MAX = [...BANDS].sort((a, b) => a.max - b.max);   // c1, c2, c3...
 
 export const compoundFor = (temp) =>
@@ -43,6 +46,11 @@ const LONG_TTL = 30 * 24 * 60 * 60 * 1000;
 const keyFor = (prefix, lat, lon) => `${prefix}:${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
 const LS_CURRENT_LOCATION = 'formation:current-location';
 const pendingForecasts = new Map();
+
+const round = (v) => (v == null ? null : Math.round(v));
+
+const COMPASS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const compassFor = (deg) => (deg == null ? null : COMPASS[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16]);
 
 /* ---------- geolocation ---------- */
 export function getLocation() {
@@ -82,7 +90,8 @@ async function fetchOpenMeteo(lat, lon) {
     url.search = new URLSearchParams({
         latitude: lat,
         longitude: lon,
-        hourly: 'temperature_2m,weather_code,is_day,precipitation_probability',
+        hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,is_day,' +
+                'precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility',
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
         temperature_unit: 'fahrenheit',
         wind_speed_unit: 'mph',
@@ -103,7 +112,14 @@ async function fetchOpenMeteo(lat, lon) {
             temperature: Math.round(d.hourly.temperature_2m[i]),
             shortForecast: describe(d.hourly.weather_code[i], isDay),
             isDaytime: isDay,
-            precipChance: d.hourly.precipitation_probability[i]
+            precipChance: d.hourly.precipitation_probability[i],
+            feelsLike: round(d.hourly.apparent_temperature[i]),
+            humidity: round(d.hourly.relative_humidity_2m[i]),
+            dewPoint: round(d.hourly.dew_point_2m[i]),
+            windSpeed: round(d.hourly.wind_speed_10m[i]),
+            windDirection: compassFor(d.hourly.wind_direction_10m[i]),
+            windGusts: round(d.hourly.wind_gusts_10m[i]),
+            visibility: round(d.hourly.visibility[i] == null ? null : d.hourly.visibility[i] / 1609.344)   // meters -> miles
         }
     })
 
@@ -115,7 +131,7 @@ async function fetchOpenMeteo(lat, lon) {
         const low = Math.round(d.daily.temperature_2m_min[i])
         const short = describe(d.daily.weather_code[i], true)
         const pop = d.daily.precipitation_probability_max[i]
-        const detail = `${short}. High tempeture of ${high}°, low tempeture of ${low}°.` +
+        const detail = `${short}. High temperature of ${high}°, low temperature of ${low}°.` +
             (pop != null ? ` Chance of precipitation ${pop}%.` : '')
 
         daily.push({
@@ -131,7 +147,7 @@ async function fetchOpenMeteo(lat, lon) {
 }
 
 async function cachedForecast(part, lat, lon) {
-    const key = keyFor('om', lat, lon);
+    const key = keyFor('om2', lat, lon);
     const cached = cache.get(key);
     if (cached && cached.age < WEATHER_TTL) return cached.value[part];
 
@@ -454,6 +470,7 @@ export async function renderWeather(location) {
     renderDayCompound(days);
     renderEngineerBox(days)
     renderCompoundDialog(days)
+    renderExtraDetails(now)
 
     document.querySelector('#header .activeAlert')?.remove();
 }
@@ -578,4 +595,56 @@ export function renderCompoundDialog(days) {
     box.hidden = false
     titlerow.replaceChildren(lowTitle, title, highTitle)
     box.replaceChildren(header, titlerow, row, TextBox);
+}
+
+export function renderExtraDetails(now) {
+    const box = $('extraDetails');
+
+   if (!box) return;
+
+    const miles = now.visibility == null ? null 
+    : now.visibility >= 10 ? '10+ mi' : `${Math.round(now.visibility * 10) / 10} mi`;
+
+   const titles = [
+    ['Feels like ', './icons/thermometer.svg', now.feelsLike != null ? `${now.feelsLike}°` : null],
+    ['Humidity ', './icons/droplets.svg', now.humidity != null ? `${now.humidity}%` : null],
+    ['Wind ', './icons/wind.svg',
+        now.windSpeed != null ? `${now.windSpeed} mph ${now.windDirection ?? ''}`.trim() : null,
+        now.windGusts != null ? `Gusts: ${Math.round(now.windGusts)} mph` : null],
+    ['Dew point ', './icons/thermometer-droplets.svg', now.dewPoint != null ? `${now.dewPoint}°` : null],
+    ['Precipitation ', './icons/droplet.svg', now.precipChance != null ? `${now.precipChance}%` : null],
+    ['Visibility ', './icons/eye.svg', miles]
+];
+
+   box.replaceChildren(...titles.map(([label, iconSrc, value, value2]) => {
+       const group = document.createElement('div')
+       group.className = 'detailTitle'
+
+       const title = document.createElement('div')
+       title.className = 'detailTitleLabel'
+
+       const icon = document.createElement('img')
+       icon.src = iconSrc
+       icon.alt = label
+
+       const name = document.createElement('small')
+       name.textContent = label
+
+       title.append(icon, name)
+
+       const what = document.createElement('strong')
+       what.textContent = value ?? '--'
+
+       const what2 = document.createElement('small')
+
+        if (value2) {
+            what2.textContent = value2 ?? '--'
+        } else {
+            what2.remove()
+        }
+
+       group.append(title, what, what2 ? what2 : null)
+       return group;
+   }));
+   box.hidden = false
 }
