@@ -9,20 +9,31 @@ export const FLAG_COLORS = {
     blue: '#3b5f8f', white: '#f5f5f7', black: '#222'
 };
 export const BANDS = [
-    { id: 1, label: 'C1', max: 15, description: 'C1 is the heaviest compound, designed for warmth and insulation in extreme conditions. (A heavy winter coat)' },
-    { id: 2, label: 'C2', max: 32, description: 'C2 is a heavy compound, offering a balance between weight and insulation. (A insulated jacket/light coat)' },
-    { id: 3, label: 'C3', max: 44, description: 'C3 is a versatile compound, providing excellent insulation in intermediate temperatures. (A heavy to medium sweatshirt)' },
-    { id: 4, label: 'C4', max: 69, description: 'C4 is a high-performance compound, optimized for comfort in warm temperatures. (A light sweatshirt to t-shirt)' },
-    { id: 5, label: 'C5', max: Infinity, description: 'C5 is the softest compound, designed for maximum comfort in hot conditions. (A light t-shirt and shorts)' }
-]
-
+    { id: 1, label: 'C1', max: 15,       description: 'C1 is the heaviest compound. Heavy winter coat, hat and gloves is recommended.' },
+    { id: 2, label: 'C2', max: 32,       description: 'C2 is a heavy compound. An insulated jacket or a light coat is recommended.' },
+    { id: 3, label: 'C3', max: 44,       description: 'C3 is a versatile compound. A heavy to medium sweatshirt is recommended.' },
+    { id: 4, label: 'C4', max: 69,       description: 'C4 is a high-performance compound. A light sweatshirt or a t-shirt is recommended.' },
+    { id: 5, label: 'C5', max: Infinity, description: 'C5 is the softest compound. A light t-shirt and shorts is recommended.' }
+];
 export const COMPOUNDS = [
     { id: 'hard', ring: 'var(--white)', label: 'Hard', letter: 'H', max: 1 },
     { id: 'med', ring: 'var(--yellow)', label: 'Medium', letter: 'M', max: 2 },
     { id: 'soft', ring: 'var(--red)', label: 'Soft', letter: 'S', max: 3 }
 ]
 
-const BY_MAX = [...BANDS].sort((a, b) => a.max - b.max);   // c1, c2, c3...
+export const cToF = (c) => (c == null ? null : Math.round(c * 9 / 5 + 32));
+
+const GRID_LAYERS = {
+    apparent: { key: 'apparentTemperature', convert: cToF },
+    visibility: { key: 'visibility', convert: (m) => m / 1609.34 },
+    gusts: { key: 'windGust', convert: (kmh) => kmh * 0.621371 }
+
+}
+
+
+const BY_MAX = [...BANDS].sort((a, b) => a.max - b.max); 
+
+
 
 export const compoundFor = (temp) =>
     temp == null ? null : BY_MAX.find(c => temp <= c.max);
@@ -64,7 +75,7 @@ export function getLocation() {
 async function getGridInfo(lat, lon) {
     const key = keyFor('grid', lat, lon);
     const cached = cache.get(key);
-    if (cached && cached.age < LONG_TTL) return cached.value;
+    if (cached && cached.age < LONG_TTL && cached.value.gridUrl) return cached.value;
 
     const res = await fetch(`https://api.weather.gov/points/${lat},${lon}`, { headers: NWS_HEADERS });
     if (!res.ok) throw new Error(`Points API error: ${res.status}`);
@@ -74,13 +85,14 @@ async function getGridInfo(lat, lon) {
     const info = {
         hourlyUrl: props.forecastHourly,
         dailyUrl: props.forecast,
+        gridUrl: props.forecastGridData,
         place: rel ? [rel.city, rel.state, rel.country].filter(Boolean).join(', ') : 'Current Location'
     };
     cache.set(key, info);
     return info;
 }
 
-async function cachedForecast(prefix, urlKey, lat, lon) {
+async function cachedForecast(prefix, urlKey, lat, lon, pick = (json) => json.properties.periods) {
     const key = keyFor(prefix, lat, lon);
     const cached = cache.get(key);
     if (cached && cached.age < WEATHER_TTL) return cached.value;
@@ -91,7 +103,7 @@ async function cachedForecast(prefix, urlKey, lat, lon) {
             const info = await getGridInfo(lat, lon);
             const res = await fetch(info[urlKey], { headers: NWS_HEADERS });
             if (!res.ok) throw new Error(`Forecast API error: ${res.status}`);
-            const periods = (await res.json()).properties.periods;
+            const periods = pick(await res.json());
             cache.set(key, periods);
             return periods;
         })();
@@ -113,6 +125,40 @@ async function cachedForecast(prefix, urlKey, lat, lon) {
 export const getHourly = (lat, lon) => cachedForecast('hourly', 'hourlyUrl', lat, lon);
 export const getDaily = (lat, lon) => cachedForecast('daily', 'dailyUrl', lat, lon);
 export const getPlace = async (lat, lon) => (await getGridInfo(lat, lon)).place;
+
+function parseInterval(interval) {
+    const [startStr, durStr] = interval.split('/');
+    const start = new Date(startStr).getTime()
+    const hours = Number(durStr.match(/(\d+)H/)?.[1] || 0);
+    const days = Number(durStr.match(/(\d+)D/)?.[1] || 0);
+    const end = start + ((days * 24 + hours) * 60 * 60 * 1000);
+    return { start, end };
+}
+
+const compactLayer = (layer, convert) =>
+    (layer?.values ?? [])
+        .filter(({ value }) => value != null)
+        .map(({ validTime, value }) => ({ ...parseInterval(validTime), value: convert(value) }));
+
+export const getGridLayers = (lat, lon) =>
+    cachedForecast('layers', 'gridUrl', lat, lon, (json) =>
+        Object.fromEntries(
+            Object.entries(GRID_LAYERS).map(([name, { key, convert }]) =>
+                [name, compactLayer(json.properties[key], convert)])
+        )
+    );
+
+export const valuesAt = (layer, when) => {
+    const t = new Date(when).getTime();
+    return layer?.find(v => t >= v.start && t < v.end)?.value ?? null;     // was .temp
+};
+
+const rangeIn = (layer, start, end) => {
+    const a = new Date(start).getTime();
+    const b = new Date(end).getTime();
+    const vals = (layer ?? []).filter(v => v.end > a && v.start < b).map(v => v.value);   // was v.temp
+    return vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : null;
+};
 
 // cached data can be older than an hour, so start from the period we're actually in
 export function upcoming(periods) {
@@ -262,14 +308,18 @@ export function render7DayForecast(days) {
     }));
 }
 
-export function groupDailyPeriods(periods) {
+export function groupDailyPeriods(periods, apparent = []) {
     const days = [];
 
     for (const period of periods) {
+        const feels = rangeIn(apparent, period.startTime, period.endTime);
+
         if (period.isDaytime) {
             days.push({
                 name: period.name,
                 date: period.startTime,
+                
+                feelsLike: feels?.max ?? null,
                 high: period.temperature,
                 low: null,
                 shortForecast: period.shortForecast,
@@ -283,6 +333,7 @@ export function groupDailyPeriods(periods) {
             days.push({
                 name: period.name,
                 date: period.startTime,
+                feelsLike: feels?.min ?? null,
                 high: null,
                 low: period.temperature,
                 shortForecast: period.shortForecast,
@@ -346,7 +397,7 @@ export function renderHourlyForecast(periods) {
         return item;
     }));
 }
-export function renderDayCompound(days) {
+export function renderDayCompound(days, soon) {
     const box = $('compoundBox');
     const today = days[0]
 
@@ -357,6 +408,7 @@ export function renderDayCompound(days) {
     const avrgCompound = compoundFor(avrg);
     const lowCompound = compoundFor(low);
     const highCompound = compoundFor(high);
+    const recommended = recommendedCompound(days, soon)
     
     const Compound = avrgCompound || lowCompound || highCompound
 
@@ -410,6 +462,7 @@ export function renderDayCompound(days) {
         const marks = [];
         if (c === lowCompound) marks.push(`Low ${low}°`);
         if (c === highCompound) marks.push(`High ${high}°`);
+        if (c.label === recommended.band.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
 
@@ -441,7 +494,7 @@ export function renderCompoundDialog(days, soon) {
     const today = days[0]
 
     const h2 = document.createElement('h2')
-    h2.textContent = 'Tyre Compounds';
+    h2.textContent = 'Kit Strategy';
 
     const close = document.createElement('button')
     close.type = 'button'
@@ -539,6 +592,9 @@ export function renderCompoundDialog(days, soon) {
         } else {
             var active = false
         }
+        if (c.label === recommended.band.label) {
+            var SIZE = true
+        }
 
         const div = document.createElement('div');
         div.className = 'compoundText';
@@ -547,6 +603,7 @@ export function renderCompoundDialog(days, soon) {
         const span = document.createElement('span');
         span.className = 'compoundSpan';
         span.style.setProperty('--ring', COMPOUND ? COMPOUND.ring : 'rgba(255, 255, 255, 0.35)');
+        span.style.setProperty('--size', SIZE ? '70%' : '20%');
 
         const text = document.createElement('p');
         text.textContent = c.description;
@@ -561,7 +618,7 @@ export function renderCompoundDialog(days, soon) {
     recommendedBox.className = 'recommendedBox';
 
     const reccommandedText = document.createElement('p');
-    reccommandedText.textContent = 'The recommended compound is based on the average temperature for the next 4 hours and the current temperature. It is designed to provide optimal performance and comfort throughout the day.';
+    reccommandedText.textContent = 'The recommended compound is based on the average temperature for the next 4 hours and the current temperature. It is designed to suggest an outfit that provides optimal performance and comfort throughout the day.';
 
 
     recommendedBox.append(reccommandedText);
@@ -638,15 +695,68 @@ export function renderEngineerBox(days) {
     box.hidden = false
 }
 
+export function renderExtraDetails(now, feelsLike, { visibility, gust } = {}) {
+    const box = $('extraDetails');
+
+   if (!box) return;
+
+   const titles = [
+        ['Feels like ', './icons/thermometer.svg', `${feelsLike}°`],
+        ['Humidity ', './icons/droplets.svg', now.relativeHumidity?.value != null ? `${Math.round(now.relativeHumidity.value)}%` : null],
+        [   'Wind ', './icons/wind.svg', now.windSpeed ? `${now.windSpeed} ${now.windDirection ?? ''}`.trim() : null, gust != null ? `Gusts: ${Math.round(gust)} mph` : null],
+        ['Dew point ', './icons/thermometer-droplets.svg', now.dewpoint?.value != null ? `${cToF(now.dewpoint.value)}°` : null],
+        ['Precipitation ', './icons/droplet.svg', now.probabilityOfPrecipitation?.value != null ? `${now.probabilityOfPrecipitation.value}%` : null],
+        ['Visibility ', './icons/eye.svg', visibility == null ? null
+            : visibility >= 10 ? '10+ mi' : `${Math.round(visibility * 10) / 10} mi`]
+   ]
+
+   box.replaceChildren(...titles.map(([label, iconSrc, value, value2]) => {
+       const group = document.createElement('div')
+       group.className = 'detailTitle'
+
+       const title = document.createElement('div')
+       title.className = 'detailTitleLabel'
+
+       const icon = document.createElement('img')
+       icon.src = iconSrc
+       icon.alt = label
+
+       const name = document.createElement('small')
+       name.textContent = label
+
+       title.append(icon, name)
+
+       const what = document.createElement('strong')
+       what.textContent = value ?? '--'
+
+       const what2 = document.createElement('small')
+
+        if (value2) {
+            what2.textContent = value2 ?? '--'
+        } else {
+            what2.remove()
+        }
+
+       group.append(title, what, what2 ? what2 : null)
+       return group;
+   }));
+   box.hidden = false
+}
+
 export async function renderWeather(location) {
-    const [hourly, daily] = await Promise.all([
+    const [hourly, daily, layers] = await Promise.all([
         getHourly(location.lat, location.lon),
-        getDaily(location.lat, location.lon)
+        getDaily(location.lat, location.lon),
+        getGridLayers(location.lat, location.lon).catch(() => ({}))
     ]);
 
     const periods = upcoming(hourly);
     const now = periods[0];
     if (!now) throw new Error('No current hourly forecast is available.');
+
+    const feelsLike = valuesAt(layers.apparent, now.startTime) ?? now.temperature;
+    const visibility = valuesAt(layers.visibility, now.startTime);
+    const gust = valuesAt(layers.gusts, now.startTime);
 
     const locationName = location.name
     const shortendName = locationName.split(', ')[0]
@@ -654,16 +764,18 @@ export async function renderWeather(location) {
     console.log(locationName)
     console.log(shortendName)
 
-    const days = groupDailyPeriods(daily);
+    const days = groupDailyPeriods(daily, layers.apparent);
+    console.log('Days:', days);
     $('location').textContent = shortendName;
     $('currentTemp').textContent = `${now.temperature}°`;
     $('conditions').textContent = now.shortForecast;
     paintFlag(flagBG, tempBox, flagFor(now.shortForecast));
     renderHourlyForecast(periods.slice(0, 12));
     render7DayForecast(days);
-    renderDayCompound(days);
+    renderDayCompound(days, soon);
     renderCompoundDialog(days, soon)
     renderEngineerBox(days)
+    renderExtraDetails(now, feelsLike, { visibility, gust })
 
     getActiveAlerts(location.lat, location.lon)
         .then(alertFor)

@@ -535,6 +535,53 @@ body.mapPage {
     border-radius: 20px;
 }
 .compoundBox[hidden] { display: none; }
+#extraDetails {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    backdrop-filter: none !important;
+    padding: 0;
+}
+#extraDetails[hidden] {
+    display: none;
+}
+.detailTitle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 2 / 1;
+
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+    color: var(--white);
+    -webkit-backdrop-filter: brightness(90%);
+    backdrop-filter: brightness(90%);
+    border-radius: 20px;
+}
+.detailTitle > .detailTitleLabel {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    top: 0.75rem;
+    left: 0.75rem;
+
+    font-size: 0.8rem;
+    font-weight: 300;
+    opacity: 0.6;
+}
+.detailTitle > strong {
+    font-size: 34px;
+    font-weight: 700;
+}
+.detailTitle > small {
+    font-size: 20px;
+    font-weight: 600;
+}
 #compoundBox::after {
     content: '';
     position: absolute;
@@ -618,7 +665,7 @@ body.mapPage {
 .compoundText.active { opacity: 1; }
 .compoundSpan {
     display: block;
-    width: 20%;
+    width: var(--size, 20%);
     height: 0.2rem;
     border-top: 0.2rem solid var(--ring);
     margin: 16px 0;
