@@ -479,7 +479,7 @@ export function renderCompoundDialog(days) {
     const today = days[0]
 
     const h2 = document.createElement('h2')
-    h2.textContent = 'Tyre Compounds';
+    h2.textContent = 'Kit Strategy';
 
     const close = document.createElement('button')
     close.type = 'button'
@@ -514,7 +514,7 @@ export function renderCompoundDialog(days) {
 
     const title = document.createElement('h3');
     title.className = 'compoundTitle';
-    title.textContent = "Today's compounds";
+    title.textContent = "Today's Compounds";
 
     const highTitle = document.createElement('small');
     highTitle.className = 'compoundTitle';

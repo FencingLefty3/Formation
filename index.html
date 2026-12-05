@@ -57,6 +57,52 @@
     <dialog id="compoundDialog">
       
     </dialog>
+    <dialog id="unitsDialog">
+        <div class="alertdialogHeader"><h2>Units</h2><button type="button" class="alertdialogClose" onclick="document.getElementById('unitsDialog').close()">X</button></div>
+        <h3>Temperature</h3>
+        <div class="inputs">
+          <li><input type="radio" id="temperature-F" name="temperature" value="fahrenheit" checked>
+          <label for="temperature-F">Fahrenheit (°F)</label></li>
+
+            <span class="line" style="width: 95%;"></span>
+
+          <li><input type="radio" id="temperature-C" name="temperature" value="celsius">
+          <label for="temperature-C">Celsius (°C)</label></li>
+
+            <span class="line" style="width: 95%;"></span>
+
+          <li><input type="radio" id="temperature-K" name="temperature" value="kelvin">
+          <label for="temperature-K">Kelvin (°K)</label></li>
+        </div>
+        <h3>Other Units</h3>
+        <div class="inputs">
+          <li><select id="Wind">
+              <option value="mph">Miles per hour (mph)</option>
+              <option value="kmh">Kilometers per hour (km/h)</option>
+              <option value="ms">Meters per second (m/s)</option>
+              <option value="bft">Beaufort (bft)</option>
+              <option value="kn">Knots (kn)</option>
+            </select>
+          <label for="Wind">Wind</label></li>
+
+            <span class="line" style="width: 95%;"></span>
+
+          <li><select id="Precipitation">
+              <option value="in">Inches (in)</option>
+              <option value="mm">Millimeters and centimeters (mm, cm)</option>
+            </select>
+          <label for="Precipitation">Precipitation</label></li>
+
+            <span class="line" style="width: 95%;"></span>
+
+          <li><select type="radio" id="Distance">
+              <option value="mi">Miles (mi)</option>
+              <option value="km">Kilometers (km)</option>
+            </select>
+
+          <label for="Distance">Distance</label></li>
+        </div>
+    </dialog>
     <dialog id="noLocation">
         <img src="icons/noLocation.svg" style="width: 8rem; height: 8rem;"><p>No Location Data</p><a href="" onclick="window.location.reload(); return false;">Refresh</a>
     </dialog>

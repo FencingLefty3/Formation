@@ -54,6 +54,9 @@ const runUpdate = update
 
 //--------------------------------------- NAV ---------------------------------------------//
 
+$('unitsBox').addEventListener('click', () => {
+    $('unitsDialog').showModal()
+})
 
 $('compoundBox').addEventListener('click', () => {
     $('compoundDialog').showModal();
