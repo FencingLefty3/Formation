@@ -41,16 +41,21 @@ function sameLocation(first, second) {
         && Number(first.lon).toFixed(2) === Number(second.lon).toFixed(2);
 }
 
+let shown = null        
+
 async function render(location) {
+    shown = location
     const provider = getProvider(location)
     try {
         await provider.renderWeather(location)
     } catch (err) {
-        if (provider !== domestic ) throw err;
+        if (provider !== domestic) throw err
         await international.renderWeather(location)
     }
-    
 }
+
+// in initUnitsDialog:
+const changed = () => { if (shown) render(shown) }
 
 const runUpdate = update
 

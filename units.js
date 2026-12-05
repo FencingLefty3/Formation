@@ -66,6 +66,7 @@ export function fmtWindText(text) {
     const nums = (text ?? '').match(/\d+/g)?.map(Number)
     if (!nums?.length) return null
     const { label, conv, digits } = WIND[getUnits().wind]
+    const [lo, hi] = [nums[0], nums[nums.length - 1]].map(n => num(conv(n), digits))
     return `${lo === hi ? lo : `${lo}–${hi}`} ${label}`
 }
 

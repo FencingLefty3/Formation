@@ -121,7 +121,7 @@ async function fetchOpenMeteo(lat, lon) {
             windSpeed: round(d.hourly.wind_speed_10m[i]),
             windDirection: compassFor(d.hourly.wind_direction_10m[i]),
             windGusts: round(d.hourly.wind_gusts_10m[i]),
-            visibility: round(d.hourly.visibility[i] == null ? null : d.hourly.visibility[i] / 1609.344)   // meters -> miles
+            visibility: d.hourly.visibility?.[i] == null ? null : d.hourly.visibility[i] / 1609.344   // meters -> miles
         }
     })
 
@@ -133,18 +133,15 @@ async function fetchOpenMeteo(lat, lon) {
         const low = Math.round(d.daily.temperature_2m_min[i])
         const short = describe(d.daily.weather_code[i], true)
         const pop = d.daily.precipitation_probability_max[i]
-        const detail =`${today.shortForecast}. High temperature of ${fmtTemp(today.high) ?? '--'}, ` +
-            `low of ${fmtTemp(today.low) ?? '--'}.` +
-            (today.pop != null ? ` Chance of precipitation ${today.pop}%.` : '');
 
         daily.push({
             name, startTime: new Date(t * 1000).toISOString(),
             temperature: high, shortForecast: short, pop, isDaytime: true
-        });
+        })
         daily.push({
             name: `${name} Night`, startTime: new Date((t + 43200) * 1000).toISOString(),
             temperature: low, shortForecast: short, pop, isDaytime: false
-        });
+        })
     })
     return { hourly, daily }
 }
@@ -316,7 +313,7 @@ export function renderHourlyForecast(periods) {
         icon.alt = period.shortForecast;
 
         const temperature = document.createElement('strong');
-        temperature.textContent = `${period.temperature}°`;
+        temperature.textContent = fmtTemp(period.temperature)
 
         const hour = document.createElement('time');
         hour.dateTime = period.startTime;
@@ -345,8 +342,7 @@ export function render7DayForecast(days) {
 
         const temperatures = document.createElement('strong');
         temperatures.className = 'dailyTemperatures';
-        temperatures.textContent =
-            `H ${day.high ?? '--'}° / L ${day.low ?? '--'}°`;
+        temperatures.textContent = `H ${fmtTemp(day.high) ?? '--'} / L ${fmtTemp(day.low) ?? '--'}`
 
         const condition = document.createElement('span');
         condition.className = 'dailyCondition';
@@ -418,8 +414,8 @@ export function renderDayCompound(days) {
         name.textContent = COMPOUND ? COMPOUND.label : '';
 
         const marks = [];
-        if (c === lowCompound) marks.push(`Low ${low}°`);
-        if (c === highCompound) marks.push(`High ${high}°`);
+        if (c === lowCompound) marks.push(`Low ${fmtTemp(low)}`)
+        if (c === highCompound) marks.push(`High ${fmtTemp(high)}`)
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
 
@@ -442,7 +438,10 @@ export function renderEngineerBox(days) {
 
     const text = document.createElement('span');
     text.className = 'dailyCondition';
-    text.textContent = detailedForecast;
+    text.textContent =
+    `${today.shortForecast}. High temperature of ${fmtTemp(today.high) ?? '--'}, ` +
+    `low of ${fmtTemp(today.low) ?? '--'}.` +
+    (today.pop != null ? ` Chance of precipitation ${today.pop}%.` : '');
 
     box.replaceChildren(title, text)
     box.hidden = false
@@ -465,7 +464,7 @@ export async function renderWeather(location) {
 
     const days = groupDailyPeriods(daily);
     $('location').textContent = shortendName;
-    $('currentTemp').textContent = `${now.temperature}°`;
+    $('currentTemp').textContent = fmtTemp(now.temperature) ?? '--°'
     $('conditions').textContent = now.shortForecast;
     paintFlag(flagBG, tempBox, flagFor(now.shortForecast));
     renderHourlyForecast(periods.slice(0, 12));
@@ -601,15 +600,14 @@ export function renderCompoundDialog(days) {
 }
 
 export function renderExtraDetails(now) {
+    
     const box = $('extraDetails');
+    if (!box) return;
 
-   if (!box) return;
+    const wind = fmtWind(now.windSpeed)
 
-    const miles = now.visibility == null ? null 
-    : now.visibility >= 10 ? '10+ mi' : `${Math.round(now.visibility * 10) / 10} mi`;
-
-   const titles = [
-    ['Feels like ', './icons/thermometer.svg', fmtTemp(now.feelsLike)],
+    const titles = [
+        ['Feels like ', './icons/thermometer.svg', fmtTemp(now.feelsLike)],
     ['Humidity ', './icons/droplets.svg', now.humidity != null ? `${now.humidity}%` : null],
     ['Wind ', './icons/wind.svg',
         wind ? `${wind} ${now.windDirection ?? ''}`.trim() : null,
