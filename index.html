@@ -45,6 +45,10 @@
 
         </div>
         <footer>
+          <span class="line"></span>
+            <div id="tripBox">
+              <p>Trip Forecast</p><img src="icons/plane.svg" id="units">
+            </div>
            <span class="line"></span>
             <div id="unitsBox">
               <p>Units</p><img src="icons/pencil-ruler.svg" id="units">
@@ -105,6 +109,40 @@
 
           <label for="Distance">Distance</label></li>
         </div>
+    </dialog>
+    <dialog id="tripDialog">
+        <div class="alertdialogHeader"><h2>Trip Forecast</h2><button type="button" class="alertdialogClose" onclick="document.getElementById('tripDialog').close()">X</button></div>
+
+        <div class="inputs">
+          <button class="button" id="load-trip">Create a trip forecast</button>
+
+          <span class="line" style="width: 95%;"></span>
+
+          <input class="button" type="file" id="jsonFileInput" accept=".json,application/json"/>
+          
+          <label for="jsonFileInput">Load a saved forecast</label>
+        </div>
+
+        <form id="tripForm" class="inputs" hidden>
+          <input class="searchInput" type="text" name="title" placeholder="My trip" required>
+
+          <span style="margin: 0.4rem 0;"></span>
+
+          <input class="searchInput" id="tripDate" type="date" name="date"  required>
+            
+
+          <span style="margin: 0.4rem 0;"></span>
+
+
+          <input class="searchInput" id="searchInput" type="search" name="city" placeholder="Search for a city" autocomplete="off" required>
+            <ul id="results"></ul>
+            <input id="tripLat" type="hidden" name="latitude">
+            <input id="tripLon" type="hidden" name="longitude">
+
+          <span style="margin: 0.4rem 0;"></span>
+
+          <button type="submit">Create</button>
+        </form>
     </dialog>
     <dialog id="noLocation">
         <img src="icons/noLocation.svg" alt="No location" style="width: 8rem; height: 8rem;"><p>No Location Data</p><a href="" onclick="window.location.reload(); return false;">Refresh</a>

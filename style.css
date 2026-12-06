@@ -290,8 +290,8 @@ img {
     transform: rotate(-45deg);
 }
 dialog {
-    width: 100dvw;
-    height: 100dvh;
+    width: 100lvw;
+    height: 100lvh;
     margin: 0;
 
     overflow-x: hidden;           
@@ -299,6 +299,7 @@ dialog {
     overscroll-behavior: contain;
 
     color: var(--white);
+    outline: none;
     background-color: var(--black);
 }
 
@@ -492,12 +493,12 @@ body.mapPage {
 #editBtn:hover { background: none; opacity: 0.6; }
 
 .searchWrap { position: relative; margin: 0 1rem 1rem; }
-#searchInput {
+.searchInput {
     width: 100%; box-sizing: border-box; padding: 0.8rem 1rem;
     border: 0; border-radius: 12px; font-size: 1rem;
     background: rgba(255, 255, 255, 0.2); color: var(--white);
 }
-#searchInput::placeholder { color: rgba(255, 255, 255, 0.6); }
+.searchInput::placeholder { color: rgba(255, 255, 255, 0.6); }
 #results {
     position: absolute; left: 0; right: 0; z-index: 5;
     margin: 4px 0 0; padding: 0; list-style: none;
@@ -739,6 +740,16 @@ footer {
     width: 85%;
     gap: 0.5rem;
 }
+#tripBox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    cursor: pointer;
+    width: 85%;
+    gap: 0.5rem;
+}
 footer p {
     margin: 0;
     font-size: 1rem;
@@ -757,6 +768,9 @@ footer > p > a {
     opacity: 0.6;
 }
 #unitsBox > img {
+    opacity: 0.6;
+}
+#tripBox > img {
     opacity: 0.6;
 }
 .line {
@@ -783,6 +797,16 @@ footer > p > a {
     color: var(--white);
 }
 #unitsDialog h3 {
+    font-size: clamp(12px, 7cqi, 20px);
+    font-weight: 600;
+    text-transform: none !important;
+    white-space: nowrap;
+    margin: 0;
+    margin-left: 1rem;
+    max-width: 100%;
+    opacity: 0.6;
+}
+#tripDialog h3 {
     font-size: clamp(12px, 7cqi, 20px);
     font-weight: 600;
     text-transform: none !important;
@@ -856,9 +880,50 @@ footer > p > a {
   background-repeat: no-repeat;
   background-position: right center;
 }
-
+.inputs[hidden] { display: none; }
 .inputs li select option {
   color: #000;
   background-color: #fff;
   text-align: left;
+}
+.inputs input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.inputs .button, label {
+    color: var(--blue);
+    font-weight: 300;
+    text-transform: none !important;
+    height: 35px;
+    font-size: 1rem;
+    width: 95%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    cursor: pointer;
+
+    text-align: left;
+    background: none;
+}
+.inputs button[type="submit"] {
+    all: unset;
+    width: max-content; 
+    box-sizing: border-box; 
+    cursor: pointer;
+    padding: 0.8rem 3rem;
+    border: 0; 
+    border-radius: 12px; 
+    font-size: 1rem;
+    background: rgba(255, 255, 255, 0.2); 
+    color: rgba(255, 255, 255, 0.6);
+}
+.inputs button[type="submit"]:hover {
+    background: rgba(255, 255, 255, 0.6); 
 }

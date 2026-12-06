@@ -1,5 +1,6 @@
 import { domestic, international, getProvider, resolveLocation } from './providers.js';
 
+import { searchPlaces, renderResults } from './trip.js'
 import { getUnits, setUnits } from './units.js'
 
 const { $ } = domestic
@@ -95,6 +96,22 @@ addEventListener('storage', (e) => { if (e.key === 'formation:units') update(); 
 
 $('unitsBox').addEventListener('click', () => {
     $('unitsDialog').showModal()
+})
+
+$('tripBox').addEventListener('click', () => { $('tripDialog').showModal() })
+$('load-trip').addEventListener('click', () => { const today = new Date();
+  const maxDate = new Date(new Date().setDate(today.getDate() + 7));     $('tripForm').hidden = false; $('tripDate').min = today.toLocaleDateString('en-CA'); $('tripDate').max = maxDate.toLocaleDateString('en-CA'); })
+let searchTimer, searchSeq = 0
+$('searchInput').addEventListener('input', (e) => {
+    clearTimeout(searchTimer)
+    const q = e.target.value.trim()
+    if (q.length < 2) return renderResults([])
+
+    const seq = ++searchSeq
+    searchTimer = setTimeout(async () => {
+        const places = await searchPlaces(q)
+        if (seq === searchSeq) renderResults(places)
+    }, 250)
 })
 
 $('compoundBox').addEventListener('click', () => {
