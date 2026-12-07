@@ -4,7 +4,9 @@ const { $ } = domestic
 
 const dilog = $('tripDialog')
 const form = $('tripForm')
+const shareButton = $('shareTripFile')
 let selectedPlace = null
+let pendingTripFile = null
 
 
 export async function searchPlaces(q) {
@@ -107,12 +109,20 @@ export async function createTrip(data) {
     const tripFile = { ...data, weather }
     const jsonString = JSON.stringify(tripFile, null, 2)
 
-    const blob = new Blob([jsonString], { type: "application/json" })
+    const file = new File([jsonString], `${data.title}-formationTripFile.json`, {
+        type: 'application/json'
+    })
 
-    const url = URL.createObjectURL(blob);
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        pendingTripFile = file
+        shareButton.hidden = false
+        return
+    }
+
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${data.title}-formationTripFile.json`
+    a.download = file.name
     a.click();
 
     URL.revokeObjectURL(url)
@@ -140,10 +150,28 @@ form.addEventListener('submit', async (e) => {
     }
 
     try {
+        pendingTripFile = null
+        shareButton.hidden = true
         await createTrip(trip)
     } catch (error) {
         console.error('Could not create trip forecast:', error);
         alert(error.message);
+    }
+})
+
+shareButton.addEventListener('click', async () => {
+    if (!pendingTripFile || !navigator.share) return
+
+    try {
+        await navigator.share({
+            files: [pendingTripFile],
+            title: pendingTripFile.name
+        })
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            console.error('Could not share trip forecast:', error);
+            alert(error.message);
+        }
     }
 })
 
