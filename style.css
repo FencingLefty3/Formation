@@ -900,7 +900,8 @@ footer > p > a {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
-.inputs .button, label, #shareTripFile {
+
+.inputs .button, label {
     color: var(--blue2);
     font-weight: 300;
     text-transform: none !important;
