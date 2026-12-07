@@ -259,6 +259,7 @@ img {
 }
 .tempBox > p {
     font-size: 1em;
+    text-align: center;
     margin: 0;
     font-weight: 200;
 }
@@ -550,6 +551,7 @@ body.mapPage {
     backdrop-filter: brightness(90%);
     border-radius: 20px;
 }
+.forcastBox[hidden] { display: none; }
 .compoundBox[hidden] { display: none; }
 #extraDetails {
     display: grid;
