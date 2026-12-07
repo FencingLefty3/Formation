@@ -463,7 +463,7 @@ export function renderDayCompound(days, soon) {
         const marks = [];
         if (c === lowCompound) marks.push(`Low ${fmtTemp(low)}`)
         if (c === highCompound) marks.push(`High ${fmtTemp(high)}`)
-        if (c.label === recommended.band.label) marks.push(`Recommended`);
+        if (c.label === recommended?.band?.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
 
@@ -568,7 +568,7 @@ export function renderCompoundDialog(days, soon) {
         const marks = [];
         if (c === lowCompound) marks.push(`Low ${fmtTemp(low)}`)
         if (c === highCompound) marks.push(`High ${fmtTemp(high)}`);
-        if (c.label === recommended.band.label) marks.push(`Recommended`);
+        if (c.label === recommended?.band?.label) marks.push(`Recommended`);
         const tag = document.createElement('em');
         tag.textContent = marks.join('\n');
 
@@ -593,7 +593,7 @@ export function renderCompoundDialog(days, soon) {
         } else {
             var active = false
         }
-        if (c.label === recommended.band.label) {
+        if (c.label === recommended?.band?.label) {
             var SIZE = true
         }
 

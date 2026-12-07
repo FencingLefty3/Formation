@@ -67,7 +67,7 @@ export function loadTrip(trip) {
     const days = provider.groupDailyPeriods(periods);
     if (!now) throw new Error('The trip file has no hourly forecast periods.');
 
-    $('location').textContent = `${trip.title} • ${trip.location}` || trip.location || trip.title || 'Trip forecast'
+    $('location').textContent = `${trip.date} • ${trip.location}` || trip.location || trip.title || 'Trip forecast'
     $('currentTemp').textContent = fmtTemp(now.temperature) ?? '--°'
     $('conditions').textContent = now.shortForecast ?? '';
     provider.paintFlag($('flagBG'), $('tempBox'), provider.flagFor(now.shortForecast ?? ''));
@@ -75,7 +75,7 @@ export function loadTrip(trip) {
     provider.renderDayCompound(days)
     provider.renderCompoundDialog(days)
 
-    for (const id of ['forcastBox', 'engineerBox', 'extraDetails']) {
+    for (const id of ['forcastBox', 'activeAlert', 'engineerBox', 'extraDetails']) {
         const box = $(id);
         box.replaceChildren();
         box.hidden = true;
