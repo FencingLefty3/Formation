@@ -10,6 +10,14 @@ F1 inspired weather app with condition based flag alerts.
 - PWA installable 
 - 7 day and 12 hour forecast 
 - detailed forecast information
+  - Feels Like
+  - Precipitation
+  - Wind
+  - Dew point
+  - Visibility
+  - Humidity
+- Customs Units
+- Off line trip saving and loading
 ## PWA
 
 Try on the site, or install the pwa.
