@@ -8,6 +8,7 @@
     --yellow: #d2cc1d;
     --red: #d22c1d;
     --blue: #3b5f8f;
+    --blue2: #4b78b4;
     --white: #f5f5f7;
     --black: #222;
 }
@@ -900,7 +901,7 @@ footer > p > a {
   border: 0;
 }
 .inputs .button, label {
-    color: var(--blue);
+    color: var(--blue2);
     font-weight: 300;
     text-transform: none !important;
     height: 35px;
