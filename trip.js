@@ -1,4 +1,4 @@
-import { domestic } from './providers.js';
+import { domestic, international, getProvider, resolveLocation, hourlyFor } from './providers.js';
 const { $ } = domestic
 
 const dilog = $('tripDialog')
@@ -46,12 +46,29 @@ export function renderResults(places) {
     }
 }
 
-export function createTrip(data) {
+export async function createTrip(data) {
     console.log(data)
     
-    const JSONstring = JSON.stringify(data, null, 2)
+    const location = { lat: data.latitude, lon: data.longitude };
+    const periods = await hourlyFor(location)
+    
+    const dateAtDestination = new Intl.DateTimeFormat('en-CA', {
+        timeZone: data.timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
 
-    const blob = new Blob([JSONstring], { type: "application/json" })
+    const weather = periods.filter(period =>
+        dateAtDestination.format(new Date(period.startTime)) === data.date
+    )
+
+    console.log(weather)
+    
+    const tripFile = { ...data, weather }
+    const jsonString = JSON.stringify(tripFile, null, 2)
+
+    const blob = new Blob([jsonString], { type: "application/json" })
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

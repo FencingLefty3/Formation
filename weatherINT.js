@@ -101,7 +101,6 @@ async function fetchOpenMeteo(lat, lon) {
         timezone: 'auto',
         timeformat: 'unixtime',
         forecast_days: 8,
-        forecast_hours: 36,
     })
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Open-Meteo error: ${res.status}`)
@@ -149,7 +148,7 @@ async function fetchOpenMeteo(lat, lon) {
 }
 
 async function cachedForecast(part, lat, lon) {
-    const key = keyFor('om2', lat, lon);
+    const key = keyFor('om3', lat, lon);
     const cached = cache.get(key);
     if (cached && cached.age < WEATHER_TTL) return cached.value[part];
 
